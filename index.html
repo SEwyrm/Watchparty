@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#070709">
+<meta name="color-scheme" content="dark">
+<title>WatchTogether</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e50914'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M12 9l12 7-12 7z' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#070709;
+  --surface:#101014;
+  --surface-2:#18181f;
+  --surface-3:#23232d;
+  --border:rgba(255,255,255,.08);
+  --border-strong:rgba(255,255,255,.16);
+  --text:#f5f5f7;
+  --muted:#9ca3af;
+  --accent:#e50914;
+  --accent-2:#7c3aed;
+  --grad:linear-gradient(135deg,#e50914 0%,#b91c1c 45%,#7c3aed 100%);
+  --ok:#10b981;
+  --warn:#f59e0b;
+  --radius:14px;
+  --ease:cubic-bezier(.22,.8,.3,1);
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;}
+body.in-room{overflow:hidden;}
+button,input,textarea{font:inherit;color:inherit;}
+button{background:none;border:0;cursor:pointer;}
+.hidden{display:none!important;}
+.icon{width:18px;height:18px;display:block;flex-shrink:0;}
+
+/* App shell */
+.app{display:flex;flex-direction:column;min-height:100%;position:relative;}
+body.in-room .app{height:100vh;height:100dvh;min-height:0;}
+
+/* Background glow */
+.bg-glow{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(900px 500px at 15% -10%,rgba(229,9,20,.16),transparent 60%),
+             radial-gradient(800px 500px at 90% 0%,rgba(124,58,237,.14),transparent 55%),
+             var(--bg);}
+
+/* Topbar */
+.topbar{position:relative;z-index:20;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 18px;background:rgba(7,7,9,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.4px;}
+.brand-badge{width:32px;height:32px;border-radius:9px;background:var(--grad);display:grid;place-items:center;box-shadow:0 4px 16px rgba(229,9,20,.35);}
+.topbar-right{display:flex;align-items:center;gap:8px;min-width:0;}
+.pill{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:999px;
+  background:var(--surface-2);border:1px solid var(--border);font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;}
+.pill.clickable{cursor:pointer;color:var(--text);}
+.pill.clickable:hover{background:var(--surface-3);border-color:var(--border-strong);}
+.dot{width:8px;height:8px;border-radius:50%;background:#52525b;}
+.dot.on{background:var(--ok);box-shadow:0 0 10px rgba(16,185,129,.7);}
+.icon-btn{width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text);transition:background .15s,transform .12s;}
+.icon-btn:hover{background:var(--surface-3);}
+.icon-btn:active{transform:scale(.94);}
+.icon-btn.accent{background:var(--grad);border-color:transparent;}
+
+/* Main */
+main{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;}
+
+/* Home / Join */
+.entry-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 16px;}
+.card{width:100%;max-width:460px;background:rgba(16,16,20,.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:1px solid var(--border);border-radius:20px;padding:28px;box-shadow:0 24px 64px rgba(0,0,0,.6);}
+.card h1{font-size:26px;font-weight:800;letter-spacing:-.5px;margin-bottom:8px;}
+.card p.sub{color:var(--muted);font-size:14px;line-height:1.5;margin-bottom:22px;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px;}
+.input{width:100%;height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:#0b0b0f;color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s;}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(229,9,20,.2);}
+.input::placeholder{color:#52525b;}
+.hint{font-size:12px;color:var(--muted);margin-top:6px;}
+.btn{height:46px;padding:0 20px;border-radius:12px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,filter .15s,background .15s;white-space:nowrap;}
+.btn:active{transform:scale(.97);}
+.btn.full{width:100%;}
+.btn-primary{background:var(--grad);color:#fff;box-shadow:0 8px 24px rgba(229,9,20,.3);}
+.btn-primary:hover{filter:brightness(1.08);}
+.btn-ghost{background:var(--surface-2);border:1px solid var(--border);color:var(--text);}
+.btn-ghost:hover{background:var(--surface-3);}
+.btn.sm{height:36px;padding:0 14px;font-size:13px;border-radius:10px;}
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--muted);font-size:12px;}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--border);}
+.row{display:flex;gap:8px;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px;}
+.chip{font-size:11.5px;font-weight:600;color:#d4d4d8;background:var(--surface-2);border:1px solid var(--border);padding:5px 10px;border-radius:999px;}
+
+/* Room layout */
+#room{flex:1;min-height:0;display:flex;flex-direction:column;}
+.player-col{display:flex;flex-direction:column;min-width:0;flex:none;background:#000;}
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;}
+#ytPlayer,#html5Video,#siteFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;}
+#html5Video{object-fit:contain;}
+.stage-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);
+  background:radial-gradient(600px 300px at 50% 40%,rgba(229,9,20,.14),transparent 70%),#050507;text-align:center;padding:20px;}
+.stage-empty strong{color:var(--text);font-size:16px;}
+
+/* Floating reactions */
+.react-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6;}
+.fly{position:absolute;bottom:48px;font-size:30px;animation:flyUp 2.2s ease-out forwards;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6));}
+@keyframes flyUp{0%{opacity:0;transform:translate(0,0) scale(.6);}12%{opacity:1;transform:translate(0,-10px) scale(1.05);}100%{opacity:0;transform:translate(var(--dx),-220px) scale(1.3);}}
+
+/* Video Controls Overlay */
+.tap-shield{position:absolute;inset:0;z-index:3;}
+.controls{position:absolute;left:0;right:0;bottom:0;z-index:7;padding:36px 14px 10px;
+  background:linear-gradient(transparent,rgba(0,0,0,.88));display:flex;flex-direction:column;gap:8px;
+  opacity:0;transition:opacity .25s var(--ease);}
+.stage:hover .controls,.stage.show-ui .controls,.stage.paused .controls{opacity:1;}
+.ctrl-row{display:flex;align-items:center;gap:8px;}
+.seek{flex:1;-webkit-appearance:none;appearance:none;height:5px;border-radius:99px;cursor:pointer;
+  background:linear-gradient(90deg,var(--accent) var(--p,0%),rgba(255,255,255,.25) var(--p,0%));}
+.seek::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(229,9,20,.45);}
+.ctrl-time{font-size:12px;font-weight:600;color:#e4e4e7;font-variant-numeric:tabular-nums;min-width:86px;text-align:center;}
+.ctrl-btn{width:34px;height:34px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:#fff;}
+.ctrl-btn:hover{background:rgba(255,255,255,.14);}
+.skip-ad-btn{height:30px;padding:0 12px;border-radius:999px;background:var(--warn);color:#111;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:5px;box-shadow:0 4px 14px rgba(245,158,11,.35);}
+.skip-ad-btn:hover{filter:brightness(1.08);}
+
+/* Toolbar below video */
+.video-bar{display:flex;flex-direction:column;gap:10px;padding:10px 14px;background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.bar-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.now-title{font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;}
+.bar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.tag-btn{height:32px;padding:0 11px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;color:var(--text);}
+.tag-btn:hover{background:var(--surface-3);}
+.tag-btn.primary{background:var(--grad);border-color:transparent;}
+.quick-reacts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;}
+.quick-reacts::-webkit-scrollbar{display:none;}
+.qr-btn{flex:0 0 auto;height:32px;min-width:40px;padding:0 8px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);font-size:17px;transition:transform .12s;}
+.qr-btn:hover{background:var(--surface-3);transform:translateY(-2px);}
+.qr-btn:active{transform:scale(1.25);}
+
+/* Add link drawer */
+.add-drawer{display:none;gap:8px;flex-wrap:wrap;padding-top:4px;}
+.add-drawer.open{display:flex;}
+.add-drawer .input{flex:1;min-width:180px;height:38px;font-size:13px;}
+
+/* Chat column */
+.chat-col{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--surface);position:relative;}
+.chat-tabs{flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border);gap:8px;}
+.tabs{display:flex;gap:4px;background:#0b0b0f;padding:3px;border-radius:10px;border:1px solid var(--border);}
+.tab{padding:6px 12px;border-radius:7px;font-size:12.5px;font-weight:700;color:var(--muted);}
+.tab.active{background:var(--surface-3);color:var(--text);}
+.badge{margin-left:5px;padding:1px 6px;border-radius:999px;background:var(--accent);color:#fff;font-size:10.5px;}
+.avatars{display:flex;align-items:center;}
+.av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;margin-left:-6px;border:2px solid var(--surface);color:#fff;}
+.av:first-child{margin-left:0;}
+.av.host{box-shadow:0 0 0 2px var(--warn);}
+
+.pane{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;}
+.messages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px;display:flex;flex-direction:column;gap:8px;}
+.sys-msg{align-self:center;font-size:11.5px;color:var(--muted);background:var(--surface-2);padding:4px 12px;border-radius:999px;text-align:center;}
+.msg{max-width:86%;display:flex;flex-direction:column;gap:3px;position:relative;}
+.msg.me{align-self:flex-end;align-items:flex-end;}
+.msg-meta{font-size:11px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:6px;padding:0 4px;}
+.msg-meta .host-crown{color:var(--warn);}
+.msg-body-row{display:flex;align-items:flex-end;gap:6px;max-width:100%;}
+.msg.me .msg-body-row{flex-direction:row-reverse;}
+.bubble{background:var(--surface-2);border:1px solid var(--border);border-radius:14px 14px 14px 4px;padding:9px 12px;font-size:14px;line-height:1.45;word-break:break-word;}
+.msg.me .bubble{background:linear-gradient(135deg,#2c1654,#3b1522);border-color:rgba(255,255,255,.14);border-radius:14px 14px 4px 14px;}
+.bubble.deleted{font-style:italic;color:var(--muted);background:transparent;border-style:dashed;}
+.bubble.gif-only{padding:0;background:transparent;border:0;overflow:hidden;border-radius:12px;}
+.bubble.gif-only img{display:block;max-width:210px;max-height:200px;border-radius:12px;}
+.edited-tag{font-size:10px;color:var(--muted);font-style:italic;margin-left:6px;}
+.reply-ref{font-size:11.5px;color:var(--muted);border-left:3px solid var(--accent);background:rgba(0,0,0,.25);padding:4px 8px;border-radius:6px;margin-bottom:5px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.link-box{display:flex;flex-direction:column;gap:8px;min-width:210px;}
+.link-box-title{font-size:11px;font-weight:800;color:#60a5fa;text-transform:uppercase;letter-spacing:.5px;}
+.link-box-url{font-size:12.5px;color:var(--text);word-break:break-all;}
+.link-box-btns{display:flex;gap:6px;}
+.link-box-btns button{flex:1;padding:6px 10px;border-radius:8px;background:var(--surface-3);font-size:12px;font-weight:700;}
+.link-box-btns button.go{background:var(--grad);color:#fff;}
+
+/* Message tools (react, reply, edit, delete) */
+.msg-tools{display:flex;align-items:center;gap:2px;opacity:0;transition:opacity .15s;flex-shrink:0;}
+.msg:hover .msg-tools,.msg:focus-within .msg-tools,.msg.show-tools .msg-tools{opacity:1;}
+.tool-btn{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);font-size:12px;}
+.tool-btn:hover{color:var(--text);background:var(--surface-3);}
+
+/* Message reactions */
+.msg-reacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;padding:0 2px;}
+.rx-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;
+  background:var(--surface-2);border:1px solid var(--border);cursor:pointer;}
+.rx-pill.mine{border-color:var(--accent);background:rgba(229,9,20,.18);}
+
+/* Quick emoji picker for message */
+.rx-pop{position:absolute;bottom:100%;margin-bottom:6px;z-index:25;display:flex;gap:4px;padding:5px 8px;border-radius:999px;
+  background:#1f1f29;border:1px solid var(--border-strong);box-shadow:0 12px 30px rgba(0,0,0,.6);}
+.msg.me .rx-pop{right:0;}
+.rx-pop button{width:30px;height:30px;border-radius:50%;font-size:18px;display:grid;place-items:center;}
+.rx-pop button:hover{background:rgba(255,255,255,.12);transform:scale(1.2);}
+
+/* Composer */
+.reply-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 14px;
+  background:var(--surface-2);border-top:1px solid var(--border);font-size:12px;color:var(--muted);}
+.reply-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.composer{flex:none;display:flex;align-items:center;gap:6px;padding:9px 10px calc(9px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--border);background:#0c0c10;}
+.composer .input{flex:1;height:42px;border-radius:999px;padding:0 15px;font-size:14px;}
+
+/* GIF Picker */
+.gif-panel{position:absolute;left:10px;right:10px;bottom:64px;max-height:290px;display:flex;flex-direction:column;
+  background:#14141b;border:1px solid var(--border-strong);border-radius:16px;overflow:hidden;z-index:30;box-shadow:0 20px 50px rgba(0,0,0,.75);}
+.gif-cats{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;border-bottom:1px solid var(--border);scrollbar-width:none;}
+.gif-cats::-webkit-scrollbar{display:none;}
+.gif-cat{flex:0 0 auto;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;background:var(--surface-2);color:var(--muted);}
+.gif-cat.active{background:var(--accent);color:#fff;}
+.gif-grid{flex:1;overflow-y:auto;padding:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.gif-item{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;cursor:pointer;background:#09090c;}
+.gif-item:hover{transform:scale(1.03);outline:2px solid var(--accent);}
+
+/* Queue */
+.queue-list{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;}
+.q-card{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);}
+.q-thumb{width:72px;height:42px;border-radius:7px;object-fit:cover;background:#09090c;display:grid;place-items:center;font-size:10px;font-weight:800;color:var(--muted);flex-shrink:0;}
+.q-info{flex:1;min-width:0;}
+.q-title{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.q-by{font-size:11px;color:var(--muted);}
+
+/* Menu & Toast */
+.menu{position:absolute;right:14px;top:58px;z-index:50;min-width:260px;background:#16161e;border:1px solid var(--border-strong);border-radius:14px;padding:6px;box-shadow:0 20px 50px rgba(0,0,0,.7);}
+.menu-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:9px;font-size:13.5px;font-weight:600;text-align:left;}
+.menu-item:hover{background:rgba(255,255,255,.06);}
+.menu-item.danger{color:#fb7185;}
+.sw{width:38px;height:22px;border-radius:999px;background:#3f3f46;position:relative;flex-shrink:0;transition:background .2s;}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;}
+.sw.on{background:var(--accent);}
+.sw.on::after{transform:translateX(16px);}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(14px);z-index:999;
+  background:#1f1f29;border:1px solid var(--border-strong);color:#fff;padding:10px 18px;border-radius:999px;
+  font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 12px 32px rgba(0,0,0,.6);}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* Desktop side-by-side */
+@media(min-width:960px){
+  #room{flex-direction:row;}
+  .player-col{flex:1;min-width:0;}
+  .stage{flex:1;aspect-ratio:auto;min-height:0;}
+  .chat-col{width:380px;flex:none;border-left:1px solid var(--border);}
+}
+@media(max-width:640px){
+  .topbar{padding:10px 12px;}
+  #roomChip{display:none;}
+  .input{font-size:16px;}
+  .msg-tools{opacity:.85;}
+}
+</style>
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">
+        <svg class="icon" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+      <span>WatchTogether</span>
+    </div>
+    <div class="topbar-right">
+      <div class="pill"><span class="dot" id="statusDot"></span><span id="statusText">Prêt</span></div>
+      <button class="pill clickable hidden" id="roomChip" onclick="copyRoomLink()" title="Copier le lien">
+        <span id="roomCodeText">------</span>
+      </button>
+      <button class="icon-btn hidden" id="shareBtn" onclick="copyRoomLink()" title="Partager le lien">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+      </button>
+      <button class="icon-btn hidden" id="menuBtn" onclick="toggleMenu(event)" title="Options">
+        <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+      </button>
+    </div>
+    <div class="menu hidden" id="menu"></div>
+  </header>
+
+  <main>
+    <!-- Accueil / Création -->
+    <section id="home" class="entry-wrap">
+      <div class="card">
+        <h1>Regardez ensemble</h1>
+        <p class="sub">Crée une salle privée, colle un lien (YouTube, vidéo .mp4, site web…) et partage l’invitation. Synchronisation instantanée.</p>
+        <div class="field">
+          <label for="hostName">Pseudo</label>
+          <input id="hostName" class="input" type="text" maxlength="20" placeholder="Ton pseudo" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="initialVideo">Premier contenu (facultatif)</label>
+          <input id="initialVideo" class="input" type="url" placeholder="https://youtube.com/watch?v=... ou .mp4 / site" autocomplete="off">
+          <div class="hint">YouTube, vidéo directe (.mp4/.webm) et sites intégrables détectés automatiquement.</div>
+        </div>
+        <button class="btn btn-primary full" onclick="createRoom()">Créer la salle</button>
+
+        <div class="divider">ou rejoindre</div>
+        <div class="row">
+          <input id="joinCode" class="input" type="text" placeholder="Code ou lien de la salle" autocomplete="off" autocapitalize="characters">
+          <button class="btn btn-ghost" onclick="joinFromInput()">Rejoindre</button>
+        </div>
+        <div class="chips">
+          <span class="chip">Contrôle Hôte</span>
+          <span class="chip">Skip Pub</span>
+          <span class="chip">Chat + GIFs</span>
+          <span class="chip">Réactions & Édition</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Salle -->
+    <section id="room" class="hidden">
+      <div class="player-col">
+        <div class="stage" id="stage" onclick="togglePlayByTap(event)">
+          <div id="ytPlayer"></div>
+          <video id="html5Video" class="hidden" playsinline preload="auto"></video>
+          <iframe id="siteFrame" class="hidden" referrerpolicy="no-referrer" allow="autoplay; fullscreen; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+
+          <div class="stage-empty" id="stageEmpty">
+            <strong>Aucun contenu chargé</strong>
+            <span>Colle un lien YouTube, .mp4 ou site web ci-dessous ou dans le chat.</span>
+          </div>
+
+          <div class="react-layer" id="reactLayer"></div>
+
+          <div class="controls" id="controls" onclick="event.stopPropagation()">
+            <div class="ctrl-row">
+              <button class="ctrl-btn" id="playBtn" onclick="togglePlay()" title="Lecture / Pause">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+              <span class="ctrl-time" id="timeLabel">0:00 / 0:00</span>
+              <input class="seek" id="seekBar" type="range" min="0" max="100" value="0" oninput="onSeek(this.value)">
+              <button class="skip-ad-btn" onclick="skipAd()" title="Passer une pub (raccourci S)">⏭ Pub</button>
+              <button class="ctrl-btn" onclick="toggleMute()" id="muteBtn" title="Son">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14"/></svg>
+              </button>
+              <button class="ctrl-btn" onclick="toggleFullscreen()" title="Plein écran">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="video-bar">
+          <div class="bar-top">
+            <div class="now-title" id="nowTitle">En attente d’un lien…</div>
+            <div class="bar-actions">
+              <button class="tag-btn" onclick="syncNow()" title="Synchroniser tout le monde">⟳ Synchro</button>
+              <button class="tag-btn primary" onclick="toggleAddDrawer()">+ Lien</button>
+            </div>
+          </div>
+          <div class="add-drawer" id="addDrawer">
+            <input class="input" id="newUrlInput" type="url" placeholder="Coller un lien YouTube, .mp4 ou site web…">
+            <button class="btn btn-primary sm" onclick="loadNewUrl(true)">Lire</button>
+            <button class="btn btn-ghost sm" onclick="addToQueueFromInput()">+ File</button>
+          </div>
+          <div class="quick-reacts">
+            <button class="qr-btn" onclick="sendFloatingReact('🔥')">🔥</button>
+            <button class="qr-btn" onclick="sendFloatingReact('😂')">😂</button>
+            <button class="qr-btn" onclick="sendFloatingReact('❤️')">❤️</button>
+            <button class="qr-btn" onclick="sendFloatingReact('😱')">😱</button>
+            <button class="qr-btn" onclick="sendFloatingReact('👏')">👏</button>
+            <button class="qr-btn" onclick="sendFloatingReact('🍿')">🍿</button>
+            <button class="qr-btn" onclick="sendFloatingReact('😭')">😭</button>
+            <button class="qr-btn" onclick="sendFloatingReact('💯')">💯</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat / Queue -->
+      <aside class="chat-col">
+        <div class="chat-tabs">
+          <div class="tabs">
+            <button class="tab active" id="tabChat" onclick="switchTab('chat')">Chat</button>
+            <button class="tab" id="tabQueue" onclick="switchTab('queue')">File<span class="badge" id="queueCount">0</span></button>
+          </div>
+          <div class="avatars" id="avatarStack"></div>
+        </div>
+
+        <!-- Chat Pane -->
+        <div class="pane" id="paneChat">
+          <div class="messages" id="messages"></div>
+
+          <div class="reply-bar hidden" id="replyBar">
+            <span id="replyBarText"></span>
+            <button class="icon-btn" style="width:26px;height:26px" onclick="cancelReplyOrEdit()">✕</button>
+          </div>
+
+          <div class="gif-panel hidden" id="gifPanel">
+            <div class="gif-cats" id="gifCats"></div>
+            <div class="gif-grid" id="gifGrid"></div>
+          </div>
+
+          <form class="composer" onsubmit="handleChatSubmit(event)">
+            <button type="button" class="icon-btn" onclick="toggleGifPanel()" title="GIFs">GIF</button>
+            <button type="button" class="icon-btn" onclick="toggleAddDrawer()" title="Nouveau lien">🔗</button>
+            <input class="input" id="chatInput" type="text" placeholder="Écrire un message ou coller un lien…" autocomplete="off">
+            <button type="submit" class="icon-btn accent" title="Envoyer">
+              <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+            </button>
+          </form>
+        </div>
+
+        <!-- Queue Pane -->
+        <div class="pane hidden" id="paneQueue">
+          <div class="queue-list" id="queueList"></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+// ===== Etat global =====
+const state = {
+  room: '',
+  me: { id: 'u_' + Math.random().toString(36).slice(2, 8), name: '', isHost: true },
+  lockGuests: false,
+  media: null, // { type: 'yt'|'video'|'site', url, id, title }
+  queue: [],
+  messages: [],
+  replyTo: null,
+  editingId: null,
+  activeGifCat: 'Réactions',
+  ytReady: false,
+  ytPlayer: null,
+  bc: null,
+  muted: false
+};
+
+const GIFS = {
+  'Réactions': [
+    'https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif',
+    'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif',
+    'https://media.giphy.com/media/26u4cqiYI30juCOGY/giphy.gif',
+    'https://media.giphy.com/media/xT0xeJpnrWC4XWblEk/giphy.gif',
+    'https://media.giphy.com/media/5VKbvrjxpVJCM/giphy.gif',
+    'https://media.giphy.com/media/13CoXDiaCcCoyk/giphy.gif'
+  ],
+  'Rire': [
+    'https://media.giphy.com/media/10JhviFuU2gWD6/giphy.gif',
+    'https://media.giphy.com/media/Z9OGuQyrfHAE8/giphy.gif',
+    'https://media.giphy.com/media/l3fQf1OEAq0iri9RC/giphy.gif',
+    'https://media.giphy.com/media/CoDp6NnSmItoY/giphy.gif',
+    'https://media.giphy.com/media/O5NyCthf63Xfa/giphy.gif',
+    'https://media.giphy.com/media/kC8N6DPOkbqWTxkNTe/giphy.gif'
+  ],
+  'Amour': [
+    'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
+    'https://media.giphy.com/media/l4pTdcifPZLpDjL1e/giphy.gif',
+    'https://media.giphy.com/media/M90mJvfWfd5mbUuULX/giphy.gif',
+    'https://media.giphy.com/media/3o6ZsYmN5pJ8b0lH4Q/giphy.gif',
+    'https://media.giphy.com/media/R6gvnAxj2ISzJdbA63/giphy.gif',
+    'https://media.giphy.com/media/xT0Cyhi8GCSU91PvtC/giphy.gif'
+  ],
+  'Choc': [
+    'https://media.giphy.com/media/5GoVLqeAOo6PK/giphy.gif',
+    'https://media.giphy.com/media/l3q2K5jinAlChoCLS/giphy.gif',
+    'https://media.giphy.com/media/26ufdipQqU2lhNA4g/giphy.gif',
+    'https://media.giphy.com/media/PUBxelwT57jsQ/giphy.gif',
+    'https://media.giphy.com/media/b8RfbQFaOs1rO10ren/giphy.gif',
+    'https://media.giphy.com/media/tfUW8mhiFk8NlJhgEh/giphy.gif'
+  ],
+  'Cinéma': [
+    'https://media.giphy.com/media/tyqcJoNjNv0Fq/giphy.gif',
+    'https://media.giphy.com/media/pUeXcg80cO8I8/giphy.gif',
+    'https://media.giphy.com/media/NipFetnQOuKhW/giphy.gif',
+    'https://media.giphy.com/media/guufsF0Az3Lpu/giphy.gif',
+    'https://media.giphy.com/media/2UvAUplPi4ESnKa3W0/giphy.gif',
+    'https://media.giphy.com/media/12aW6JtfvUdcdO/giphy.gif'
+  ],
+  'Fête': [
+    'https://media.giphy.com/media/g9582DNuQppxC/giphy.gif',
+    'https://media.giphy.com/media/artj92V8o75VPL7AeQ/giphy.gif',
+    'https://media.giphy.com/media/l0MYAs5E2oIDCq9So/giphy.gif',
+    'https://media.giphy.com/media/Is1O1TWV0LEJi/giphy.gif',
+    'https://media.giphy.com/media/3o6fJ1BM7R2EBRDnxK/giphy.gif',
+    'https://media.giphy.com/media/blSTtZehjAZ8I/giphy.gif'
+  ]
+};
+
+const QUICK_RX = ['❤️', '😂', '🔥', '😮', '😢', '👍'];
+const $ = id => document.getElementById(id);
+
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function genCode() {
+  return Math.random().toString(36).slice(2, 8).toUpperCase();
+}
+
+function extractYTId(url) {
+  const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+function detectMedia(url) {
+  const clean = url.trim();
+  const yt = extractYTId(clean);
+  if (yt) return { type: 'yt', id: yt, url: clean, title: 'YouTube • ' + yt };
+  if (/\.(mp4|webm|ogg|m3u8)(\?|$)/i.test(clean)) return { type: 'video', url: clean, title: clean.split('/').pop().split('?')[0] || 'Vidéo directe' };
+  return { type: 'site', url: clean, title: clean.replace(/^https?:\/\//, '').slice(0, 48) };
+}
+
+function isUrl(text) {
+  return /^https?:\/\/\S+/i.test(text.trim());
+}
+
+// ===== Synchro multi-onglets (BroadcastChannel) =====
+function initChannel(room) {
+  if (state.bc) state.bc.close();
+  if ('BroadcastChannel' in window) {
+    state.bc = new BroadcastChannel('wt_' + room);
+    state.bc.onmessage = e => onSignal(e.data);
+  }
+}
+
+function sendSignal(data) {
+  if (state.bc) state.bc.postMessage({ ...data, sender: state.me.id });
+}
+
+function onSignal(msg) {
+  if (msg.sender === state.me.id) return;
+  if (msg.type === 'play') applyPlay(msg.time);
+  if (msg.type === 'pause') applyPause(msg.time);
+  if (msg.type === 'seek') applySeek(msg.time);
+  if (msg.type === 'media') setMediaLocal(msg.media, false);
+  if (msg.type === 'skipAd') applySkipAd();
+  if (msg.type === 'react') spawnFloating(msg.emoji);
+  if (msg.type === 'chat') { state.messages.push(msg.item); renderMessages(); }
+  if (msg.type === 'edit') {
+    const m = state.messages.find(x => x.id === msg.id);
+    if (m) { m.text = msg.text; m.edited = true; renderMessages(); }
+  }
+  if (msg.type === 'del') {
+    const m = state.messages.find(x => x.id === msg.id);
+    if (m) { m.deleted = true; m.text = 'Message supprimé'; renderMessages(); }
+  }
+  if (msg.type === 'rx') toggleMessageRxLocal(msg.id, msg.emoji, msg.userId);
+  if (msg.type === 'queue') { state.queue = msg.queue; renderQueue(); }
+  if (msg.type === 'lock') { state.lockGuests = msg.value; renderMenu(); toast(msg.value ? 'Hôte : lecture verrouillée' : 'Hôte : lecture libre'); }
+}
+
+// ===== Entrée / Création de salle =====
+function createRoom() {
+  const name = $('hostName').value.trim() || 'Hôte';
+  const url = $('initialVideo').value.trim();
+  enterRoom(genCode(), name, true, url);
+}
+
+function joinFromInput() {
+  const raw = $('joinCode').value.trim();
+  if (!raw) return toast('Entre un code ou un lien de salle.');
+  let code = raw.toUpperCase();
+  const match = raw.match(/room=([A-Z0-9]+)/i);
+  if (match) code = match[1].toUpperCase();
+  const name = $('hostName').value.trim() || 'Invité';
+  enterRoom(code, name, false, '');
+}
+
+function enterRoom(code, name, isHost, initialUrl) {
+  state.room = code;
+  state.me.name = name;
+  state.me.isHost = isHost;
+  history.replaceState(null, '', '?room=' + code);
+
+  initChannel(code);
+  document.body.classList.add('in-room');
+  $('home').classList.add('hidden');
+  $('room').classList.remove('hidden');
+  $('roomChip').classList.remove('hidden');
+  $('shareBtn').classList.remove('hidden');
+  $('menuBtn').classList.remove('hidden');
+  $('roomCodeText').textContent = code;
+  $('statusDot').classList.add('on');
+  $('statusText').textContent = isHost ? 'Hôte' : 'Connecté';
+
+  renderAvatars();
+  renderMenu();
+  initGifPicker();
+  addSystemMsg(`${name} a rejoint la salle ${code}.`);
+
+  if (initialUrl && isUrl(initialUrl)) {
+    const m = detectMedia(initialUrl);
+    setMediaLocal(m, true);
+  }
+}
+
+function copyRoomLink() {
+  const link = location.origin + location.pathname + '?room=' + state.room;
+  navigator.clipboard?.writeText(link).then(
+    () => toast('Lien d’invitation copié !'),
+    () => toast('Code salle : ' + state.room)
+  );
+}
+
+// ===== Lecteur YouTube / HTML5 / Site =====
+function onYouTubeIframeAPIReady() {
+  state.ytReady = true;
+}
+
+function canControl() {
+  if (state.me.isHost || !state.lockGuests) return true;
+  toast('Seul l’hôte peut contrôler la lecture.');
+  return false;
+}
+
+function setMediaLocal(media, broadcast = true) {
+  state.media = media;
+  $('stageEmpty').classList.add('hidden');
+  $('nowTitle').textContent = media.title;
+  $('ytPlayer').classList.add('hidden');
+  $('html5Video').classList.add('hidden');
+  $('siteFrame').classList.add('hidden');
+  $('html5Video').pause();
+
+  if (media.type === 'yt') {
+    $('ytPlayer').classList.remove('hidden');
+    if (state.ytPlayer && state.ytPlayer.loadVideoById) {
+      state.ytPlayer.loadVideoById(media.id);
+    } else if (state.ytReady) {
+      state.ytPlayer = new YT.Player('ytPlayer', {
+        videoId: media.id,
+        playerVars: { autoplay: 1, controls: 0, modestbranding: 1, rel: 0, playsinline: 1 },
+        events: { onReady: () => startProgressLoop() }
+      });
+    }
+  } else if (media.type === 'video') {
+    const v = $('html5Video');
+    v.src = media.url;
+    v.classList.remove('hidden');
+    v.play().catch(() => {});
+    startProgressLoop();
+  } else {
+    const f = $('siteFrame');
+    f.src = media.url;
+    f.classList.remove('hidden');
+  }
+
+  if (broadcast) sendSignal({ type: 'media', media });
+  addSystemMsg(`Lecture : ${media.title}`);
+}
+
+function getCurrentTime() {
+  if (!state.media) return 0;
+  if (state.media.type === 'yt' && state.ytPlayer?.getCurrentTime) return state.ytPlayer.getCurrentTime();
+  if (state.media.type === 'video') return $('html5Video').currentTime || 0;
+  return 0;
+}
+
+function getDuration() {
+  if (!state.media) return 0;
+  if (state.media.type === 'yt' && state.ytPlayer?.getDuration) return state.ytPlayer.getDuration();
+  if (state.media.type === 'video') return $('html5Video').duration || 0;
+  return 0;
+}
+
+function isPaused() {
+  if (!state.media) return true;
+  if (state.media.type === 'yt' && state.ytPlayer?.getPlayerState) return state.ytPlayer.getPlayerState() !== 1;
+  if (state.media.type === 'video') return $('html5Video').paused;
+  return false;
+}
+
+function applyPlay(t) {
+  if (!state.media) return;
+  if (state.media.type === 'yt' && state.ytPlayer) { if (t != null) state.ytPlayer.seekTo(t, true); state.ytPlayer.playVideo(); }
+  if (state.media.type === 'video') { if (t != null) $('html5Video').currentTime = t; $('html5Video').play().catch(() => {}); }
+  $('stage').classList.remove('paused');
+}
+
+function applyPause(t) {
+  if (!state.media) return;
+  if (state.media.type === 'yt' && state.ytPlayer) { if (t != null) state.ytPlayer.seekTo(t, true); state.ytPlayer.pauseVideo(); }
+  if (state.media.type === 'video') { if (t != null) $('html5Video').currentTime = t; $('html5Video').pause(); }
+  $('stage').classList.add('paused');
+}
+
+function applySeek(t) {
+  if (!state.media) return;
+  if (state.media.type === 'yt' && state.ytPlayer) state.ytPlayer.seekTo(t, true);
+  if (state.media.type === 'video') $('html5Video').currentTime = t;
+}
+
+function togglePlay() {
+  if (!canControl() || !state.media) return;
+  const t = getCurrentTime();
+  if (isPaused()) { applyPlay(t); sendSignal({ type: 'play', time: t }); }
+  else { applyPause(t); sendSignal({ type: 'pause', time: t }); }
+  updatePlayIcon();
+}
+
+function togglePlayByTap(e) {
+  if (e.target.closest('.controls')) return;
+  $('stage').classList.add('show-ui');
+  clearTimeout(togglePlayByTap._t);
+  togglePlayByTap._t = setTimeout(() => $('stage').classList.remove('show-ui'), 2600);
+}
+
+function onSeek(pct) {
+  if (!canControl()) return;
+  const d = getDuration();
+  if (!d) return;
+  const t = (pct / 100) * d;
+  applySeek(t);
+  sendSignal({ type: 'seek', time: t });
+}
+
+function skipAd() {
+  if (!canControl() || !state.media) return;
+  applySkipAd();
+  sendSignal({ type: 'skipAd' });
+}
+
+function applySkipAd() {
+  const cur = getCurrentTime();
+  if (state.media.type === 'yt' && state.ytPlayer?.loadVideoById) {
+    // Contournement pub : recharge la vidéo à l'instant exact (ou +5s si début)
+    const target = cur < 2 ? 0 : cur;
+    state.ytPlayer.loadVideoById({ videoId: state.media.id, startSeconds: target });
+    toast('Pub passée / flux rechargé');
+  } else if (state.media.type === 'video') {
+    $('html5Video').currentTime = cur + 15;
+    toast('+15s');
+  }
+}
+
+function syncNow() {
+  if (!state.media) return;
+  const t = getCurrentTime();
+  sendSignal({ type: isPaused() ? 'pause' : 'play', time: t });
+  toast('Synchronisation envoyée à ' + fmtTime(t));
+}
+
+function toggleMute() {
+  state.muted = !state.muted;
+  if (state.ytPlayer?.mute) state.muted ? state.ytPlayer.mute() : state.ytPlayer.unMute();
+  $('html5Video').muted = state.muted;
+  toast(state.muted ? 'Son coupé' : 'Son activé');
+}
+
+function toggleFullscreen() {
+  const el = $('stage');
+  if (document.fullscreenElement) document.exitFullscreen();
+  else el.requestFullscreen?.();
+}
+
+function fmtTime(s) {
+  s = Math.max(0, Math.floor(s || 0));
+  const m = Math.floor(s / 60), r = s % 60;
+  return `${m}:${String(r).padStart(2, '0')}`;
+}
+
+function updatePlayIcon() {
+  $('playBtn').innerHTML = isPaused()
+    ? '<svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'
+    : '<svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+}
+
+let progTimer;
+function startProgressLoop() {
+  clearInterval(progTimer);
+  progTimer = setInterval(() => {
+    const c = getCurrentTime(), d = getDuration();
+    $('timeLabel').textContent = `${fmtTime(c)} / ${fmtTime(d)}`;
+    const p = d ? Math.min(100, (c / d) * 100) : 0;
+    const sb = $('seekBar');
+    sb.value = p;
+    sb.style.setProperty('--p', p + '%');
+    updatePlayIcon();
+  }, 500);
+}
+
+// ===== Réactions flottantes =====
+function sendFloatingReact(emoji) {
+  spawnFloating(emoji);
+  sendSignal({ type: 'react', emoji });
+}
+
+function spawnFloating(emoji) {
+  const el = document.createElement('div');
+  el.className = 'fly';
+  el.textContent = emoji;
+  el.style.left = (15 + Math.random() * 70) + '%';
+  el.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px');
+  $('reactLayer').appendChild(el);
+  setTimeout(() => el.remove(), 2300);
+}
+
+// ===== Ajout lien & File d'attente =====
+function toggleAddDrawer() {
+  $('addDrawer').classList.toggle('open');
+  if ($('addDrawer').classList.contains('open')) $('newUrlInput').focus();
+}
+
+function loadNewUrl(close) {
+  const url = $('newUrlInput').value.trim();
+  if (!isUrl(url)) return toast('Colle un lien valide (https://…).');
+  setMediaLocal(detectMedia(url), true);
+  $('newUrlInput').value = '';
+  if (close) $('addDrawer').classList.remove('open');
+}
+
+function addToQueueFromInput() {
+  const url = $('newUrlInput').value.trim();
+  if (!isUrl(url)) return toast('Colle un lien valide.');
+  const m = detectMedia(url);
+  state.queue.push({ ...m, by: state.me.name });
+  renderQueue();
+  sendSignal({ type: 'queue', queue: state.queue });
+  $('newUrlInput').value = '';
+  $('addDrawer').classList.remove('open');
+  toast('Ajouté à la file d’attente');
+}
+
+function renderQueue() {
+  $('queueCount').textContent = state.queue.length;
+  const list = $('queueList');
+  if (!state.queue.length) {
+    list.innerHTML = '<div style="text-align:center;color:var(--muted);padding:24px;font-size:13px;">La file d’attente est vide.</div>';
+    return;
+  }
+  list.innerHTML = state.queue.map((q, i) => `
+    <div class="q-card">
+      <div class="q-thumb">${q.type === 'yt' ? `<img src="https://i.ytimg.com/vi/${q.id}/default.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:7px">` : q.type.toUpperCase()}</div>
+      <div class="q-info">
+        <div class="q-title">${escapeHtml(q.title)}</div>
+        <div class="q-by">Ajouté par ${escapeHtml(q.by)}</div>
+      </div>
+      <button class="btn btn-primary sm" onclick="playFromQueue(${i})">Lire</button>
+    </div>
+  `).join('');
+}
+
+function playFromQueue(i) {
+  const item = state.queue.splice(i, 1)[0];
+  renderQueue();
+  sendSignal({ type: 'queue', queue: state.queue });
+  setMediaLocal(item, true);
+}
+
+// ===== Chat =====
+function switchTab(t) {
+  $('tabChat').classList.toggle('active', t === 'chat');
+  $('tabQueue').classList.toggle('active', t === 'queue');
+  $('paneChat').classList.toggle('hidden', t !== 'chat');
+  $('paneQueue').classList.toggle('hidden', t !== 'queue');
+}
+
+function addSystemMsg(text) {
+  state.messages.push({ id: 's_' + Date.now() + Math.random(), system: true, text });
+  renderMessages();
+}
+
+function handleChatSubmit(e) {
+  e.preventDefault();
+  const input = $('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  if (state.editingId) {
+    const m = state.messages.find(x => x.id === state.editingId);
+    if (m) {
+      m.text = text;
+      m.edited = true;
+      sendSignal({ type: 'edit', id: m.id, text });
+      renderMessages();
+    }
+    cancelReplyOrEdit();
+    input.value = '';
+    return;
+  }
+
+  const item = {
+    id: 'm_' + Date.now() + Math.random().toString(36).slice(2, 5),
+    userId: state.me.id,
+    name: state.me.name,
+    isHost: state.me.isHost,
+    text,
+    time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+    isLink: isUrl(text),
+    replyTo: state.replyTo ? { name: state.replyTo.name, text: state.replyTo.text } : null,
+    reactions: {}
+  };
+  state.messages.push(item);
+  sendSignal({ type: 'chat', item });
+  cancelReplyOrEdit();
+  input.value = '';
+  renderMessages();
+}
+
+function sendGif(url) {
+  const item = {
+    id: 'm_' + Date.now() + Math.random().toString(36).slice(2, 5),
+    userId: state.me.id,
+    name: state.me.name,
+    isHost: state.me.isHost,
+    gif: url,
+    text: 'GIF',
+    time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+    replyTo: state.replyTo ? { name: state.replyTo.name, text: state.replyTo.text } : null,
+    reactions: {}
+  };
+  state.messages.push(item);
+  sendSignal({ type: 'chat', item });
+  $('gifPanel').classList.add('hidden');
+  cancelReplyOrEdit();
+  renderMessages();
+}
+
+function startReply(id) {
+  const m = state.messages.find(x => x.id === id);
+  if (!m) return;
+  state.editingId = null;
+  state.replyTo = m;
+  $('replyBarText').textContent = `Réponse à ${m.name} : ${m.text}`;
+  $('replyBar').classList.remove('hidden');
+  $('chatInput').focus();
+}
+
+function startEdit(id) {
+  const m = state.messages.find(x => x.id === id);
+  if (!m || m.userId !== state.me.id || m.deleted || m.gif) return;
+  state.replyTo = null;
+  state.editingId = id;
+  $('replyBarText').textContent = 'Modification du message…';
+  $('replyBar').classList.remove('hidden');
+  $('chatInput').value = m.text;
+  $('chatInput').focus();
+}
+
+function deleteMsg(id) {
+  const m = state.messages.find(x => x.id === id);
+  if (!m || m.userId !== state.me.id) return;
+  m.deleted = true;
+  m.text = 'Message supprimé';
+  sendSignal({ type: 'del', id });
+  renderMessages();
+}
+
+function cancelReplyOrEdit() {
+  state.replyTo = null;
+  state.editingId = null;
+  $('replyBar').classList.add('hidden');
+}
+
+function toggleRxPop(id) {
+  document.querySelectorAll('.rx-pop').forEach(el => el.remove());
+  const host = document.querySelector(`[data-mid="${id}"]`);
+  if (!host) return;
+  const pop = document.createElement('div');
+  pop.className = 'rx-pop';
+  pop.innerHTML = QUICK_RX.map(em => `<button onclick="toggleMessageRx('${id}','${em}')">${em}</button>`).join('');
+  host.appendChild(pop);
+}
+
+function toggleMessageRx(id, emoji) {
+  toggleMessageRxLocal(id, emoji, state.me.id);
+  sendSignal({ type: 'rx', id, emoji, userId: state.me.id });
+}
+
+function toggleMessageRxLocal(id, emoji, userId) {
+  const m = state.messages.find(x => x.id === id);
+  if (!m) return;
+  m.reactions = m.reactions || {};
+  const list = m.reactions[emoji] || [];
+  const idx = list.indexOf(userId);
+  if (idx >= 0) list.splice(idx, 1); else list.push(userId);
+  if (list.length) m.reactions[emoji] = list; else delete m.reactions[emoji];
+  renderMessages();
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function renderMessages() {
+  const box = $('messages');
+  box.innerHTML = state.messages.map(m => {
+    if (m.system) return `<div class="sys-msg">${escapeHtml(m.text)}</div>`;
+    const isMe = m.userId === state.me.id;
+    const rxHtml = Object.entries(m.reactions || {}).map(([em, users]) =>
+      `<button class="rx-pill ${users.includes(state.me.id) ? 'mine' : ''}" onclick="toggleMessageRx('${m.id}','${em}')">${em} ${users.length}</button>`
+    ).join('');
+
+    let bodyHtml = '';
+    if (m.deleted) {
+      bodyHtml = `<div class="bubble deleted">Message supprimé</div>`;
+    } else if (m.gif) {
+      bodyHtml = `<div class="bubble gif-only">${m.replyTo ? `<div class="reply-ref">${escapeHtml(m.replyTo.name)}: ${escapeHtml(m.replyTo.text)}</div>` : ''}<img src="${m.gif}" alt="GIF" loading="lazy"></div>`;
+    } else if (m.isLink) {
+      bodyHtml = `<div class="bubble"><div class="link-box">
+        <div class="link-box-title">Lien partagé</div>
+        <div class="link-box-url">${escapeHtml(m.text)}</div>
+        <div class="link-box-btns">
+          <button class="go" onclick="setMediaLocal(detectMedia('${escapeHtml(m.text)}'), true)">Lire</button>
+          <button onclick="state.queue.push({...detectMedia('${escapeHtml(m.text)}'), by:'${escapeHtml(m.name)}'});renderQueue();sendSignal({type:'queue',queue:state.queue});toast('Ajouté à la file')">+ File</button>
+        </div>
+      </div></div>`;
+    } else {
+      bodyHtml = `<div class="bubble">${m.replyTo ? `<div class="reply-ref"><b>${escapeHtml(m.replyTo.name)}:</b> ${escapeHtml(m.replyTo.text)}</div>` : ''}${escapeHtml(m.text)}${m.edited ? '<span class="edited-tag">(modifié)</span>' : ''}</div>`;
+    }
+
+    const tools = m.deleted ? '' : `
+      <div class="msg-tools">
+        <button class="tool-btn" onclick="toggleRxPop('${m.id}')" title="Réagir">☺</button>
+        <button class="tool-btn" onclick="startReply('${m.id}')" title="Répondre">↩</button>
+        ${isMe && !m.gif && !m.isLink ? `<button class="tool-btn" onclick="startEdit('${m.id}')" title="Modifier">✎</button>` : ''}
+        ${isMe ? `<button class="tool-btn" onclick="deleteMsg('${m.id}')" title="Supprimer">🗑</button>` : ''}
+      </div>`;
+
+    return `
+      <div class="msg ${isMe ? 'me' : ''}" data-mid="${m.id}">
+        <div class="msg-meta">${m.isHost ? '<span class="host-crown">★</span>' : ''}<span>${escapeHtml(m.name)}</span><span>${m.time}</span></div>
+        <div class="msg-body-row">${bodyHtml}${tools}</div>
+        ${rxHtml ? `<div class="msg-reacts">${rxHtml}</div>` : ''}
+      </div>`;
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+// ===== GIFs =====
+function initGifPicker() {
+  const cats = Object.keys(GIFS);
+  $('gifCats').innerHTML = cats.map(c =>
+    `<button type="button" class="gif-cat ${c === state.activeGifCat ? 'active' : ''}" onclick="selectGifCat('${c}')">${c}</button>`
+  ).join('');
+  renderGifGrid();
+}
+
+function selectGifCat(c) {
+  state.activeGifCat = c;
+  initGifPicker();
+}
+
+function renderGifGrid() {
+  $('gifGrid').innerHTML = (GIFS[state.activeGifCat] || []).map(url =>
+    `<img class="gif-item" src="${url}" loading="lazy" alt="GIF" onclick="sendGif('${url}')">`
+  ).join('');
+}
+
+function toggleGifPanel() {
+  $('gifPanel').classList.toggle('hidden');
+}
+
+// ===== Avatars & Menu =====
+function renderAvatars() {
+  $('avatarStack').innerHTML = `<div class="av ${state.me.isHost ? 'host' : ''}" style="background:linear-gradient(135deg,#e50914,#7c3aed)" title="${escapeHtml(state.me.name)}">${escapeHtml(state.me.name.slice(0,1).toUpperCase())}</div>`;
+}
+
+function toggleMenu(e) {
+  e.stopPropagation();
+  $('menu').classList.toggle('hidden');
+}
+
+function renderMenu() {
+  $('menu').innerHTML = `
+    <button class="menu-item" onclick="copyRoomLink();$('menu').classList.add('hidden')"><span>Copier le lien d’invitation</span><span>🔗</span></button>
+    <button class="menu-item" onclick="skipAd();$('menu').classList.add('hidden')"><span>Passer la pub (Skip)</span><span>⏭</span></button>
+    ${state.me.isHost ? `
+      <button class="menu-item" onclick="state.lockGuests=!state.lockGuests;sendSignal({type:'lock',value:state.lockGuests});renderMenu();">
+        <span>Verrouiller la lecture aux invités</span>
+        <span class="sw ${state.lockGuests ? 'on' : ''}"></span>
+      </button>` : ''}
+    <button class="menu-item danger" onclick="location.href=location.pathname"><span>Quitter la salle</span><span>↩</span></button>
+  `;
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('#menu') && !e.target.closest('#menuBtn')) $('menu').classList.add('hidden');
+  if (!e.target.closest('.rx-pop') && !e.target.closest('.tool-btn')) document.querySelectorAll('.rx-pop').forEach(el => el.remove());
+});
+
+document.addEventListener('keydown', e => {
+  if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (e.key.toLowerCase() === 's') skipAd();
+  if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+});
+
+// Auto-fill code si ?room=XXXX présent
+const urlRoom = new URLSearchParams(location.search).get('room');
+if (urlRoom) $('joinCode').value = urlRoom.toUpperCase();
+</script>
+</body>
+</html>
